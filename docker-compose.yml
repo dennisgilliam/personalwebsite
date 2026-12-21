@@ -1,0 +1,16 @@
+services:
+  website:
+    build: .
+    restart: unless-stopped
+    labels:
+      - traefik.enable=true
+      # Hauptdomain + www
+      - traefik.http.routers.website.rule=Host(`gilliam.one`) || Host(`www.gilliam.one`)
+      - traefik.http.routers.website.entrypoints=websecure
+      - traefik.http.routers.website.tls.certresolver=letsencrypt
+      - traefik.http.services.website.loadbalancer.server.port=80
+      # www.gilliam.one -> gilliam.one (301)
+      - traefik.http.middlewares.www-redirect.redirectregex.regex=^https://www\.gilliam\.one(.*)
+      - traefik.http.middlewares.www-redirect.redirectregex.replacement=https://gilliam.one$${1}
+      - traefik.http.middlewares.www-redirect.redirectregex.permanent=true
+      - traefik.http.routers.website.middlewares=www-redirect
